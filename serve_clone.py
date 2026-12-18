@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 import http.server, socketserver, os, re, hashlib, urllib.parse, urllib.request, mimetypes, sys
 
-PORT = 8080
-ROOT = os.path.expanduser("~/fbonline-capture")
+PORT = int(os.environ.get("PORT", "10000"))
+ROOT = os.path.dirname(os.path.abspath(__file__))
 LIVE = "https://www.fbonline.com.br"
 CACHE_DIR = os.path.join(ROOT, "_img_cache")
 
