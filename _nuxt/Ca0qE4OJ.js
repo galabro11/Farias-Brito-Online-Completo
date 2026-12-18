@@ -1,0 +1,1 @@
+import{ao as r,ap as u,p as c}from"./RwHv2igZ.js";import{u as d}from"./C7vA5ypU.js";const m=r(async(p,n)=>{let e,t;const{fetchAll:a}=d(),{data:o}=([e,t]=u(()=>a()),e=await e,t(),e);o.value?.find(s=>s.slug==="supermed")||c({path:"/"},{external:!0})});export{m as default};

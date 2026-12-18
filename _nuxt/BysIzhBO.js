@@ -1,0 +1,1 @@
+import{p as a}from"./AteeFDlD.js";import{e as o,o as s,c as n,G as t}from"./RwHv2igZ.js";const r={class:"fb-landing-faq"},c=o({__name:"Faq",setup(l){return a(),(e,p)=>(s(),n("div",r,[t(e.$slots,"default")]))}}),d=Object.assign(c,{__name:"LandingFaq"});export{d as default};

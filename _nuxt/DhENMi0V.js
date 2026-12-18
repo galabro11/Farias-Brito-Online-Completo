@@ -1,0 +1,1 @@
+import{ao as n,l as o,j as u,k as r,p as i}from"./RwHv2igZ.js";const c=n(t=>{const a=o(),{store:s}=u(),{nextUrl:e}=r();if(!s.isAuthenticated)return e.value=t.path,i(a({name:"auth-signin"}),{external:!0});e.value=void 0});export{c as default};

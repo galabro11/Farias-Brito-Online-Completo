@@ -1,0 +1,1 @@
+import{ao as u,ap as c,ah as d}from"./RwHv2igZ.js";import{u as n}from"./C7vA5ypU.js";const m=u(async(a,p)=>{let e,t;const{fetchAll:o}=n(),{data:r}=([e,t]=c(()=>o()),e=await e,t(),e);if(!r.value?.find(s=>s.type==="super"&&s.slug===a.params.id))throw d({statusCode:404,message:"Curso não encontrado"})});export{m as default};

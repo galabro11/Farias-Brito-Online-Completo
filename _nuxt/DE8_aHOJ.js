@@ -1,0 +1,1 @@
+import{af as o,ag as r}from"./RwHv2igZ.js";import{a as m}from"./rCqOeJnJ.js";const p=o("subscription-payments",()=>{const e=m("payments",{});function a(t){return e.value[t]}function s(t,n){e.value[t]=n}return{payments:r(e),savePayment:s,getPayment:a}});export{p as u};

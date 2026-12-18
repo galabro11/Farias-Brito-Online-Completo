@@ -1,0 +1,1 @@
+import{_ as n,o as t,c as s,a,G as c}from"./RwHv2igZ.js";const o={},_={class:"fb-landing-tile"},d={class:"fb-landing-tile-content"};function i(e,r){return t(),s("div",_,[a("div",d,[c(e.$slots,"default",{},void 0,!0)])])}const f=Object.assign(n(o,[["render",i],["__scopeId","data-v-dd8275c7"]]),{__name:"LandingTile"});export{f as _};

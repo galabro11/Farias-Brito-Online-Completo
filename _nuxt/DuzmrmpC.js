@@ -1,0 +1,1 @@
+import{ao as r,ap as u,p as c}from"./RwHv2igZ.js";import{u as p}from"./C7vA5ypU.js";const m=r(async(n,d)=>{let t,e;const{fetchAll:a}=p(),{data:o}=([t,e]=u(()=>a()),t=await t,e(),t);o.value?.find(s=>s.slug==="superita")||c({path:"/"},{external:!0})});export{m as default};

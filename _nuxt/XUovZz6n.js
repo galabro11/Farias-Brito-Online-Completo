@@ -1,0 +1,1 @@
+import{ao as c,ap as u,ah as d}from"./RwHv2igZ.js";import{u as n}from"./C7vA5ypU.js";const m=c(async(o,l)=>{let e,t;const{fetchAll:a}=n(),{data:r}=([e,t]=u(()=>a()),e=await e,t(),e);if(!r.value?.find(s=>["full_course","detached_course"].includes(s.type)&&s.slug===o.params.id))throw d({statusCode:404,message:"Curso não encontrado"})});export{m as default};

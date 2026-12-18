@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "source": "https://www.fbonline.com.br/",
+  "generated_at": "2026-12-18T15:10:09.523093040Z",
+  "status": "needs_repair",
+  "summary": {
+    "captured": 384,
+    "errors": 7
+  },
+  "issues": [
+    {
+      "url": "https://analytics.tiktok.com/static/config.js",
+      "category": "missing_asset",
+      "message": "HTTP error fetching https://analytics.tiktok.com/static/config.js: HTTP status client error (404 Not Found) for url (https://analytics.tiktok.com/static/config.js)",
+      "suggested_action": "Check whether the URL was resolved from a relative runtime string; repair URL normalization or runtime asset discovery."
+    },
+    {
+      "url": "https://analytics.tiktok.com/static/disable_cookie.js",
+      "category": "missing_asset",
+      "message": "HTTP error fetching https://analytics.tiktok.com/static/disable_cookie.js: HTTP status client error (404 Not Found) for url (https://analytics.tiktok.com/static/disable_cookie.js)",
+      "suggested_action": "Check whether the URL was resolved from a relative runtime string; repair URL normalization or runtime asset discovery."
+    },
+    {
+      "url": "https://analytics.tiktok.com/static/enable_cookie.js",
+      "category": "missing_asset",
+      "message": "HTTP error fetching https://analytics.tiktok.com/static/enable_cookie.js: HTTP status client error (404 Not Found) for url (https://analytics.tiktok.com/static/enable_cookie.js)",
+      "suggested_action": "Check whether the URL was resolved from a relative runtime string; repair URL normalization or runtime asset discovery."
+    },
+    {
+      "url": "https://analytics.tiktok.com/static/identify.js",
+      "category": "missing_asset",
+      "message": "HTTP error fetching https://analytics.tiktok.com/static/identify.js: HTTP status client error (404 Not Found) for url (https://analytics.tiktok.com/static/identify.js)",
+      "suggested_action": "Check whether the URL was resolved from a relative runtime string; repair URL normalization or runtime asset discovery."
+    },
+    {
+      "url": "https://t.contentsquare.net/js/ved.js",
+      "category": "blocked_asset",
+      "message": "HTTP error fetching https://t.contentsquare.net/js/ved.js: HTTP status client error (403 Forbidden) for url (https://t.contentsquare.net/js/ved.js)",
+      "suggested_action": "Rerun with cookies or required headers; if the asset is still blocked, preserve the browser-rendered DOM and capture a visual fallback."
+    },
+    {
+      "url": "https://t.contentsquare.net/uxa/releases/15.292.0/es6/13c0104-dbbd84a9.js",
+      "category": "missing_asset",
+      "message": "HTTP error fetching https://t.contentsquare.net/uxa/releases/15.292.0/es6/13c0104-dbbd84a9.js: HTTP status client error (404 Not Found) for url (https://t.contentsquare.net/uxa/releases/15.292.0/es6/13c0104-dbbd84a9.js)",
+      "suggested_action": "Check whether the URL was resolved from a relative runtime string; repair URL normalization or runtime asset discovery."
+    },
+    {
+      "url": "https://connect.facebook.net/signals/iwl.js",
+      "category": "network_retry",
+      "message": "HTTP error fetching https://connect.facebook.net/signals/iwl.js: error sending request for url (https://connect.facebook.net/signals/iwl.js)",
+      "suggested_action": "Rerun with lower concurrency and retry the failed asset; keep the issue open if visual comparison changes."
+    }
+  ],
+  "ai_next_steps": [
+    "Open the live URL and local preview at the same viewport.",
+    "Compare screenshots before changing generated files.",
+    "If repair-hints.json lists malformed_css_url, update URL rewriting and rerun clone.",
+    "If blocked third-party assets are analytics or identity scripts, ignore them only when the viewport remains visually identical.",
+    "If required visual assets are blocked, rerun with cookies, headers, or a browser-authenticated capture."
+  ]
+}

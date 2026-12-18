@@ -1,0 +1,1 @@
+import{p as e}from"./AteeFDlD.js";import{e as s,o as n,c as t,G as a}from"./RwHv2igZ.js";const l={class:"fb-landing-jumbotron-collapse mt-4"},r=s({__name:"JumbotronCollapse",setup(p){return e(),(o,m)=>(n(),t("div",l,[a(o.$slots,"default")]))}}),i=Object.assign(r,{__name:"LandingJumbotronCollapse"});export{i as default};

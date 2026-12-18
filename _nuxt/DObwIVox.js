@@ -1,0 +1,1 @@
+import{u as n}from"./C7vA5ypU.js";import{e as r,T as _,G as a,U as c}from"./RwHv2igZ.js";const u=r({__name:"Products",async setup(m){let t,s;const{fetchAll:e}=n();return[t,s]=_(()=>c("products",()=>e())),await t,s(),(o,p)=>a(o.$slots,"default")}}),f=Object.assign(u,{__name:"ProviderProducts"});export{f as _};

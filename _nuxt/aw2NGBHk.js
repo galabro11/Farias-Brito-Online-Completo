@@ -1,0 +1,1 @@
+import{_ as s,o as t,c as n,G as o,am as a}from"./RwHv2igZ.js";const c={};function r(e,_){return t(),n("section",a({class:"fb-base-section"},e.$attrs),[o(e.$slots,"default")],16)}const l=Object.assign(s(c,[["render",r]]),{__name:"BaseSection"});export{l as default};

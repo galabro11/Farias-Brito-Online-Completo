@@ -1,0 +1,1 @@
+import{_ as n,o as s,c as t,G as o}from"./RwHv2igZ.js";const a={},c={class:"mx-auto px-4 md:w-11/12 md:px-0 3xl:w-full 3xl:max-w-screen-3xl"};function _(e,r){return s(),t("div",c,[o(e.$slots,"default")])}const m=Object.assign(n(a,[["render",_]]),{__name:"BaseContainer"});export{m as default};

@@ -1,0 +1,1 @@
+import{_ as e,o as n,c}from"./RwHv2igZ.js";const o={},s={class:"inline-block animate-pulse rounded bg-[#e5e7e9] align-middle"};function _(t,a){return n(),c("span",s)}const i=Object.assign(e(o,[["render",_]]),{__name:"BaseSkeleton"});export{i as _};

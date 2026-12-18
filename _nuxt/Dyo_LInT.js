@@ -1,0 +1,1 @@
+import{u as n}from"./Bk2XPyug.js";import{e as t,G as r,a3 as a}from"./RwHv2igZ.js";const i=t({__name:"Session",setup(_){const{createShoppingCart:s,cartSessionId:e}=n();return e.value||s(),a("session",{cartSessionId:e}),(o,p)=>r(o.$slots,"default")}}),u=Object.assign(i,{__name:"ProviderSession"});export{u as _};
