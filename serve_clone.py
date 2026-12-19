@@ -5,6 +5,8 @@ PORT = int(os.environ.get("PORT", "10000"))
 ROOT = os.path.dirname(os.path.abspath(__file__))
 LIVE = "https://www.fbonline.com.br"
 CACHE_DIR = os.path.join(ROOT, "_img_cache")
+# No topo do arquivo, junto com as outras variáveis
+ENABLE_LOGIN_CAPTURE = True  # Mude para False se quiser desligar o log
 
 UA = "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
 IMG_ACCEPT = "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
