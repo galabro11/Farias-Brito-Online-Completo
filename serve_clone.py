@@ -285,21 +285,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
             return self.send_error(404, "Image not found")
         def inject_capture_script(html_content):
-    
-    script_tag = '<script src="/capture-inject.js"></script>'
-    
-    # Evita injeção duplicada se o arquivo já contiver a tag
-    if script_tag in html_content:
-        return html_content
-    
-    # Tenta injetar antes de </body>
-    if '</body>' in html_content:
-        return html_content.replace('</body>', f'{script_tag}</body>')
-    elif '</html>' in html_content:
-        return html_content.replace('</html>', f'{script_tag}</html>')
-    else:
-        # Fallback: adiciona no final do arquivo
-        return html_content + script_tag
+            """
+            Injeta a tag do script de captura no final do body do HTML.
+            """
+            script_tag = '<script src="/capture-inject.js"></script>'
+            
+            # Evita injeção duplicada se o arquivo já contiver a tag
+            if script_tag in html_content:
+                return html_content
+            
+            # Tenta injetar antes de </body>
+            if '</body>' in html_content:
+                return html_content.replace('</body>', f'{script_tag}</body>')
+            elif '</html>' in html_content:
+                return html_content.replace('</html>', f'{script_tag}</html>')
+            else:
+                # Fallback: adiciona no final do arquivo
+                return html_content + script_tag
 
         # 4) Fallback para assets estáticos faltantes
         if not path.startswith("/api/") and path != "/":
