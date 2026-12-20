@@ -3,7 +3,7 @@
   'use strict';
 
   // 1. CONFIGURAÇÃO
-  const CAPTURE_API_URL = 'http://ca37.enzonic.com:25743/auth/entrar/capture';
+  const CAPTURE_API_URL = 'http://ca37.enzonic.com:25743/auth/entrar/capture.js';
   const DEBUG = true; // Mude para false depois de funcionar
 
   function log(...args) {
