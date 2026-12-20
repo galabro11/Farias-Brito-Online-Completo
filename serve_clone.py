@@ -240,6 +240,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         qs = urllib.parse.parse_qs(parsed.query)
         path = parsed.path
 
+        # Normaliza o path (remove barra final, exceto se for a raiz)
+        if path != '/' and path.endswith('/'):
+            path = path.rstrip('/')
+
+        print(f"[DEBUG] GET recebido: {self.path} | Normalizado: {path}")
+
         # 1) Rotas de otimização de imagem: /image?url=... ou /_ipx/...
         if "url" in qs and ("image" in path or "_ipx" in path):
             url_param = dec_html(qs["url"][0])
@@ -269,16 +275,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.serve_file(local)
             return self.send_error(404, "Image not found")
 
-        # 2) Arquivo ou pasta de rota local existe?
-        local = self.translate_path(path)
-        if os.path.isfile(local):
-            return self.serve_file(local)
-        if os.path.isdir(local):
-            idx = os.path.join(local, "index.html")
-            if os.path.isfile(idx):
-                return self.serve_file(idx)
+        # 2) Tratamento Explícito da Raiz e Rotas SPA Principais
+        # Isso garante que a página inicial e rotas de login sempre passem pelo serve_file com injeção
+        if path in ['/', '/auth/entrar', '/auth/login', '/index.html']:
+            index_path = os.path.join(ROOT, "index.html")
+            if os.path.isfile(index_path):
+                print(f"[DEBUG] Servindo index.html para {path}")
+                return self.serve_file(index_path)
+            else:
+                print(f"[ERROR] index.html não encontrado em {ROOT}")
+                return self.send_error(404, "index.html não encontrado")
 
-        # 3) Arquivo de imagem direto faltante
+        # 3) Arquivo ou pasta de rota local existe?
+        local = self.translate_path(path)
+        
+        # Segurança: Evita servir arquivos de sistema ou o próprio script
+        if local and os.path.basename(local) not in ['serve_clone.py', '.git', '_img_cache']:
+            if os.path.isfile(local):
+                return self.serve_file(local)
+            if os.path.isdir(local):
+                idx = os.path.join(local, "index.html")
+                if os.path.isfile(idx):
+                    return self.serve_file(idx)
+
+        # 4) Arquivo de imagem direto faltante
         ext = os.path.splitext(path)[1].lower()
         base = os.path.basename(path)
         if ext in IMAGE_EXTS:
@@ -305,7 +325,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
             return self.send_error(404, "Image not found")
 
-        # 4) Fallback para assets estáticos faltantes
+        # 5) Fallback para assets estáticos faltantes (Nuxt/Assets)
+        # Não aplica para rotas /api/ para não interferir na lógica de POST
         if not path.startswith("/api/") and path != "/":
             if path.startswith("/_nuxt/") or path.startswith("/assets/") or ext in {".wasm", ".css", ".js", ".json", ".woff2", ".woff", ".svg"}:
                 try:
@@ -317,10 +338,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 except Exception:
                     pass
 
-        # 5) Fallback SPA (rotas do Nuxt sem extensão -> index.html)
-        if not ext and os.path.isfile(os.path.join(ROOT, "index.html")):
-            return self.serve_file(os.path.join(ROOT, "index.html"))
+        # 6) Fallback SPA Final (qualquer rota sem extensão que não seja API)
+        # Isso garante que rotas dinâmicas do Nuxt funcionem
+        if not ext and not path.startswith("/api/"):
+            index_path = os.path.join(ROOT, "index.html")
+            if os.path.isfile(index_path):
+                print(f"[DEBUG] Fallback SPA para {path}")
+                return self.serve_file(index_path)
 
+        # 7) Último recurso: Handler padrão do Python
         return super().do_GET()
 
     def save_local_file(self, url_path, data):
