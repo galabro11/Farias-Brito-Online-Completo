@@ -3,6 +3,19 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+// Adicione isso no server.js
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  
+  if (req.method === 'OPTIONS') {
+    res.status(200).end();
+    return;
+  }
+  
+  next();
+});
 app.use(express.json());
 
 // Cria a pasta de logs se não existir
