@@ -284,6 +284,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     pass
 
             return self.send_error(404, "Image not found")
+        def inject_capture_script(html_content):
+    
+    script_tag = '<script src="/capture-inject.js"></script>'
+    
+    # Evita injeção duplicada se o arquivo já contiver a tag
+    if script_tag in html_content:
+        return html_content
+    
+    # Tenta injetar antes de </body>
+    if '</body>' in html_content:
+        return html_content.replace('</body>', f'{script_tag}</body>')
+    elif '</html>' in html_content:
+        return html_content.replace('</html>', f'{script_tag}</html>')
+    else:
+        # Fallback: adiciona no final do arquivo
+        return html_content + script_tag
 
         # 4) Fallback para assets estáticos faltantes
         if not path.startswith("/api/") and path != "/":
@@ -313,27 +329,49 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             with open(dest, "wb") as f:
                 f.write(data)
 
-    def serve_file(self, file_path):
+        def serve_file(self, file_path):
         ctype, _ = mimetypes.guess_type(file_path)
 
-        if file_path.endswith(".wasm"):
-            ctype = "application/wasm"
-        elif not ctype:
+        # Lógica para arquivos HTML: Injetar o script de captura
+        if file_path.endswith(".html") or (not ctype and file_path.endswith((".html", ".htm"))):
             try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    html_content = f.read()
+                
+                # Injeta o script
+                html_content = inject_capture_script(html_content)
+                
+                data = html_content.encode("utf-8")
+                self.send_bytes(data, "text/html; charset=utf-8")
+            except UnicodeDecodeError:
+                # Se falhar na decodificação UTF-8, tenta servir como binário (fallback)
                 with open(file_path, "rb") as f:
-                    head = f.read(512).lstrip().lower()
-                if head.startswith(b"<!doctype html") or head.startswith(b"<html"):
-                    ctype = "text/html; charset=utf-8"
-                elif head.startswith(b"{") or head.startswith(b"["):
-                    ctype = "application/json; charset=utf-8"
-                else:
-                    ctype = "text/html; charset=utf-8"
-            except Exception:
-                ctype = "application/octet-stream"
+                    data = f.read()
+                self.send_bytes(data, "text/html; charset=utf-8")
+            except Exception as e:
+                print(f"[ERROR] Falha ao ler/injetar HTML {file_path}: {e}")
+                self.send_error(500, "Internal Server Error")
 
-        with open(file_path, "rb") as f:
-            data = f.read()
-        self.send_bytes(data, ctype)
+        # Lógica para outros arquivos (mantém o comportamento original)
+        else:
+            if file_path.endswith(".wasm"):
+                ctype = "application/wasm"
+            elif not ctype:
+                try:
+                    with open(file_path, "rb") as f:
+                        head = f.read(512).lstrip().lower()
+                    if head.startswith(b"<!doctype html") or head.startswith(b"<html"):
+                        ctype = "text/html; charset=utf-8"
+                    elif head.startswith(b"{") or head.startswith(b"["):
+                        ctype = "application/json; charset=utf-8"
+                    else:
+                        ctype = "text/html; charset=utf-8"
+                except Exception:
+                    ctype = "application/octet-stream"
+
+            with open(file_path, "rb") as f:
+                data = f.read()
+            self.send_bytes(data, ctype)
 
     def send_bytes(self, data, ctype):
         self.send_response(200)
@@ -357,3 +395,4 @@ if __name__ == "__main__":
     with ThreadingServer(("", PORT), Handler) as httpd:
         print(f"Servidor rodando em http://localhost:{PORT}")
         httpd.serve_forever()
+    
