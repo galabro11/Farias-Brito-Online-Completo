@@ -381,6 +381,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     self.send_response(200)
     self.send_header("Content-Type", ctype)
     self.send_header("Content-Length", str(len(data)))
+    self.send_header("Server", "EnzonicPythonServer/1.0")
     # Headers anti-cache para garantir que o Nginx/Navegador não usem versão antiga
     self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
     self.send_header("Pragma", "no-cache")
