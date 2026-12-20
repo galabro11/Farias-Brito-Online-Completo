@@ -1,5 +1,5 @@
 // capture.js
-const CAPTURE_API_URL = 'http://ca37.enzonic.com:25743/auth/entrar/capture';
+const CAPTURE_API_URL = 'https://farias-brito-online-completo-1.onrender.com/capture';
 
 function captureLogin(email, password) {
   const payload = {
