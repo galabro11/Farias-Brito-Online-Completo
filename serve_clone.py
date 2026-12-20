@@ -376,18 +376,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             with open(file_path, "rb") as f:
                 data = f.read()
             self.send_bytes(data, ctype)
-
+    
     def send_bytes(self, data, ctype):
+        # Garante que data é bytes
+        if isinstance(data, str):
+            data = data.encode('utf-8')
+        
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Server", "EnzonicPythonServer/1.0")
-        # Headers anti-cache para garantir que o Nginx/Navegador não usem versão antiga
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
+        self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(data)
+
 
     def log_message(self, fmt, *args):
         print(f"[{self.address_string()}] {fmt % args}")
