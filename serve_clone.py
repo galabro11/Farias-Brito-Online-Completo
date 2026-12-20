@@ -415,6 +415,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
         self.send_header("Connection", "close")
+        self.send_header("X-Served-By", "EnzonicPython-Handler")
         self.end_headers()
         self.wfile.write(data)
 
